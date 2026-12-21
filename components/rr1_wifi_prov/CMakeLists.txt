@@ -1,5 +1,6 @@
-idf_component_register(SRCS "app_main.c" "nvs_utils.c"
-                       REQUIRES esp_wifi nvs_flash network_provisioning mbedtls
-		       esp_driver_gpio
-		       PRIV_REQUIRES rr1_blink rr1_capture
-		       INCLUDE_DIRS "include")
+idf_component_register(SRCS "rr1_wifi.c"
+                       INCLUDE_DIRS "include"
+                       REQUIRES esp_wifi
+                       PRIV_REQUIRES network_provisioning nvs_flash esp_netif
+                                     esp_event esp_driver_gpio
+                                     rr1_blink rr1_capture)

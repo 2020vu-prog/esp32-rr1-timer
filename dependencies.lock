@@ -24,7 +24,7 @@ dependencies:
       type: service
     version: 1.7.19~2
   espressif/cmake_utilities:
-    component_hash: 05165f30922b422b4b90c08845e6d449329b97370fbd06309803d8cb539d79e3
+    component_hash: afc935d5a93cda71ce3223b817de128d07484439d585e6fe613bde820e17f36a
     dependencies:
     - name: idf
       require: private
@@ -32,14 +32,14 @@ dependencies:
     source:
       registry_url: https://components.espressif.com
       type: service
-    version: 1.1.1
+    version: 1.4.1
   espressif/json_generator:
-    component_hash: c24b782de6b3681540ae5a50cdd5212eb09cefec78b374fbe417e7d1fcf5a23d
+    component_hash: 7433f3e206d8ed81dc8335b77710a5186f36c9e8c8b5375b277d6f2b9b430496
     dependencies: []
     source:
       registry_url: https://components.espressif.com
       type: service
-    version: 2.0.0
+    version: 2.1.0
   espressif/mqtt:
     component_hash: fb18bc3b65aa8c94693a9811ffc322cca8a65d92d5ec84983d3e385080e3969c
     dependencies:
@@ -93,6 +93,6 @@ direct_dependencies:
 - espressif/qrcode
 - idf
 - igrr/libnmea
-manifest_hash: 6cb63dae8f9afa6ff389bc9605f39023d6bcc582d9159ae2e41ca40b42501f98
+manifest_hash: 97ddd8431c96d3cb7c13600277255a284913ec4d4e5608b68dbcf6f171d362ff
 target: esp32c5
 version: 3.0.0

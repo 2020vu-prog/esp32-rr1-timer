@@ -11,11 +11,11 @@
 #include <stdio.h>
 
 #include "esp_random.h"
-#include "rr1_wifi.h"
+#include "rr1_nvs.h"
 #include "timer_health.h"
 
 const static char *TAG = "nvs_utils";
-void nvs_dumprr1() {
+void nvs_dumprr1(void) {
 
   nvs_iterator_t it = NULL;
   //	esp_err_t err;

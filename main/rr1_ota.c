@@ -29,7 +29,7 @@
 #endif
 #include "rr1_blink.h"
 #include "rr1_ota.h"
-#include "rr1_wifi.h"
+#include "rr1_nvs.h"
 #include "wifi_power.h"
 #define HASH_LEN 32
 
