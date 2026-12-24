@@ -45,7 +45,8 @@ Startup sequence:
 
 - ESP-IDF version in CI: `v6.0.3`
 - Target in CI/current config: `esp32c5`
-- Default partitioning: two large OTA app partitions
+- Flash and partitioning: 8 MB flash, two 3 MB OTA app partitions (`partitions.csv`)
+- Wi-Fi provisioning: BLE (use the "ESP BLE Provisioning" app). Devices flashed with the older 4 MB layout need one USB flash before they can take OTA updates built from this layout.
 - Flash size default: 4 MB
 - MQTT transport: SSL/TLS
 - OTA binary path: `/firmware/esp32-rr1-timer.bin` on the configured backend host

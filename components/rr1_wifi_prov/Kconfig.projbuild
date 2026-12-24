@@ -2,7 +2,7 @@ menu "RR1 Wi-Fi Provisioning"
 
     choice RR1_PROV_TRANSPORT
         bool "Provisioning transport"
-        default RR1_PROV_TRANSPORT_SOFTAP
+        default RR1_PROV_TRANSPORT_BLE
         help
             How the provisioning app talks to the device.
 

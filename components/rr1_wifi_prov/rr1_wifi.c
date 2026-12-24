@@ -51,6 +51,9 @@
 static const char *TAG = "rr1_wifi";
 static EventGroupHandle_t wifi_event_group;
 #define WIFI_CONNECTED_BIT BIT0
+#define PROV_DONE_BIT BIT1
+/* Wi-Fi and BLE share the radio, and coexistence needs Wi-Fi modem sleep. */
+static bool ble_provisioning_active = false;
 
 char wifi_ip[20] = {0};
 /* Set by the reset button so the resulting disconnect is not retried. */
@@ -67,11 +70,13 @@ static void apply_wifi_link_settings(void) {
       .ghz_2g = WIFI_PROTOCOL_11N,
       .ghz_5g = WIFI_PROTOCOL_11AC,
   };
-  ESP_ERROR_CHECK(esp_wifi_set_ps(WIFI_PS_NONE));
+  const wifi_ps_type_t ps =
+      ble_provisioning_active ? WIFI_PS_MIN_MODEM : WIFI_PS_NONE;
+  ESP_ERROR_CHECK(esp_wifi_set_ps(ps));
   ESP_ERROR_CHECK(esp_wifi_set_protocols(WIFI_IF_STA, &protocols));
-  ESP_LOGI(
-      TAG,
-      "Wi-Fi STA link settings: power_save=none protocol=2g<=11n 5g<=11ac");
+  ESP_LOGI(TAG,
+           "Wi-Fi STA link settings: power_save=%s protocol=2g<=11n 5g<=11ac",
+           ps == WIFI_PS_NONE ? "none" : "min_modem");
 }
 
 static void on_prov_event(int32_t event_id, void *event_data) {
@@ -102,6 +107,11 @@ static void on_prov_event(int32_t event_id, void *event_data) {
   case NETWORK_PROV_END:
     /* Release the manager once provisioning is finished. */
     network_prov_mgr_deinit();
+    if (ble_provisioning_active) {
+      ble_provisioning_active = false;
+      apply_wifi_link_settings();
+    }
+    xEventGroupSetBits(wifi_event_group, PROV_DONE_BIT);
     break;
   default:
     break;
@@ -192,6 +202,7 @@ static void start_provisioning(void) {
       0xea, 0x4a, 0x82, 0x03, 0x04, 0x90, 0x1a, 0x02,
   };
   network_prov_scheme_ble_set_service_uuid(service_uuid);
+  ble_provisioning_active = true;
 #endif
 
   ESP_ERROR_CHECK(network_prov_mgr_start_provisioning(
@@ -270,7 +281,11 @@ void rr1WifiProv(void) {
   bool provisioned = false;
   ESP_ERROR_CHECK(network_prov_mgr_is_wifi_provisioned(&provisioned));
 
+  EventBits_t wait_bits = WIFI_CONNECTED_BIT;
   if (!provisioned) {
+    /* Also wait for the provisioning service (and BLE) to shut down, so callers
+     * can safely change Wi-Fi power save afterwards. */
+    wait_bits |= PROV_DONE_BIT;
     start_provisioning();
   } else {
     ESP_LOGI(TAG, "Already provisioned, starting Wi-Fi STA");
@@ -283,6 +298,6 @@ void rr1WifiProv(void) {
   }
 
   /* Block until we have an IP address. */
-  xEventGroupWaitBits(wifi_event_group, WIFI_CONNECTED_BIT, pdTRUE, pdTRUE,
+  xEventGroupWaitBits(wifi_event_group, wait_bits, pdTRUE, pdTRUE,
                       portMAX_DELAY);
 }
