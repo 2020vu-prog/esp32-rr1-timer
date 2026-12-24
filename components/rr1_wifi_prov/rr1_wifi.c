@@ -117,11 +117,10 @@ static void on_wifi_event(int32_t event_id, void *event_data) {
   case WIFI_EVENT_STA_DISCONNECTED: {
     wifi_event_sta_disconnected_t *e = event_data;
     set_error_priority(ERROR_PRI_WIFI_CONNECTION, true);
-    ESP_LOGI(TAG,
-             "Disconnected from AP. reason=%u rssi=%d bssid=" MACSTR
-             " ssid=%.*s",
-             e->reason, e->rssi, MAC2STR(e->bssid), e->ssid_len,
-             (char *)e->ssid);
+    ESP_LOGI(
+        TAG,
+        "Disconnected from AP. reason=%u rssi=%d bssid=" MACSTR " ssid=%.*s",
+        e->reason, e->rssi, MAC2STR(e->bssid), e->ssid_len, (char *)e->ssid);
     wifi_ip[0] = 0;
     timerMqttWifiDisconnected("wifi disconnected");
     if (wifi_provisioning_reset_pending) {
@@ -221,8 +220,7 @@ static void hook_reset_button(void) {
     ESP_LOGE(TAG, "Reset button create failed");
     return;
   }
-  iot_button_register_cb(btn, BUTTON_SINGLE_CLICK, NULL, reset_button_cb,
-                         NULL);
+  iot_button_register_cb(btn, BUTTON_SINGLE_CLICK, NULL, reset_button_cb, NULL);
 }
 
 void rr1WifiProv(void) {
@@ -239,9 +237,8 @@ void rr1WifiProv(void) {
   ESP_ERROR_CHECK(esp_netif_init());
   wifi_event_group = xEventGroupCreate();
 
-  ESP_ERROR_CHECK(esp_event_handler_register(NETWORK_PROV_EVENT,
-                                             ESP_EVENT_ANY_ID, event_handler,
-                                             NULL));
+  ESP_ERROR_CHECK(esp_event_handler_register(
+      NETWORK_PROV_EVENT, ESP_EVENT_ANY_ID, event_handler, NULL));
   ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID,
                                              event_handler, NULL));
   ESP_ERROR_CHECK(esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP,
@@ -255,8 +252,7 @@ void rr1WifiProv(void) {
   ESP_ERROR_CHECK(esp_wifi_init(&cfg));
 
   network_prov_mgr_config_t mgr_cfg = {
-      .network_prov_wifi_conn_cfg = {.wifi_conn_attempts =
-                                         PROV_CONN_ATTEMPTS},
+      .network_prov_wifi_conn_cfg = {.wifi_conn_attempts = PROV_CONN_ATTEMPTS},
 #if CONFIG_RR1_PROV_TRANSPORT_BLE
       .scheme = network_prov_scheme_ble,
       .scheme_event_handler = NETWORK_PROV_SCHEME_BLE_EVENT_HANDLER_FREE_BTDM,
