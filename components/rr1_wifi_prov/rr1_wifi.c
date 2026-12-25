@@ -58,6 +58,9 @@ static bool ble_provisioning_active = false;
 char wifi_ip[20] = {0};
 /* Set by the reset button so the resulting disconnect is not retried. */
 static bool wifi_provisioning_reset_pending = false;
+/* While set, the provisioning manager owns connection attempts. A reconnect
+ * from here would stop it clearing bad credentials after a failure. */
+static bool wifi_provisioning_pending = false;
 
 static void apply_wifi_link_settings(void) {
   /*
@@ -102,11 +105,13 @@ static void on_prov_event(int32_t event_id, void *event_data) {
   }
   case NETWORK_PROV_WIFI_CRED_SUCCESS:
     ESP_LOGI(TAG, "Provisioning successful");
+    wifi_provisioning_pending = false;
     set_error_priority(ERROR_PRI_WIFI_PROVISIONING, false);
     break;
   case NETWORK_PROV_END:
     /* Release the manager once provisioning is finished. */
     network_prov_mgr_deinit();
+    wifi_provisioning_pending = false;
     if (ble_provisioning_active) {
       ble_provisioning_active = false;
       apply_wifi_link_settings();
@@ -122,7 +127,9 @@ static void on_wifi_event(int32_t event_id, void *event_data) {
   switch (event_id) {
   case WIFI_EVENT_STA_START:
     apply_wifi_link_settings();
-    esp_wifi_connect();
+    if (!wifi_provisioning_pending) {
+      esp_wifi_connect();
+    }
     break;
   case WIFI_EVENT_STA_DISCONNECTED: {
     wifi_event_sta_disconnected_t *e = event_data;
@@ -135,6 +142,9 @@ static void on_wifi_event(int32_t event_id, void *event_data) {
     timerMqttWifiDisconnected("wifi disconnected");
     if (wifi_provisioning_reset_pending) {
       ESP_LOGW(TAG, "Skipping Wi-Fi reconnect during provisioning reset");
+      break;
+    }
+    if (wifi_provisioning_pending) {
       break;
     }
     esp_wifi_connect();
@@ -179,6 +189,7 @@ static void print_prov_qr(const char *name) {
 
 static void start_provisioning(void) {
   ESP_LOGI(TAG, "Starting provisioning");
+  wifi_provisioning_pending = true;
 
   /* Service name is the SoftAP SSID or BLE device name. */
   uint8_t mac[6];
