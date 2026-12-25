@@ -125,6 +125,13 @@ static void on_prov_event(int32_t event_id, void *event_data) {
 
 static void on_wifi_event(int32_t event_id, void *event_data) {
   switch (event_id) {
+  /* TEMPORARY scan diagnostics, remove before merging. */
+  case WIFI_EVENT_SCAN_DONE: {
+    wifi_event_sta_scan_done_t *scan = event_data;
+    ESP_LOGI(TAG, "Scan done: status=%u networks=%u", (unsigned)scan->status,
+             (unsigned)scan->number);
+    break;
+  }
   case WIFI_EVENT_STA_START:
     apply_wifi_link_settings();
     if (!wifi_provisioning_pending) {
@@ -189,6 +196,10 @@ static void print_prov_qr(const char *name) {
 
 static void start_provisioning(void) {
   ESP_LOGI(TAG, "Starting provisioning");
+  /* TEMPORARY scan diagnostics, remove before merging: shows each scan request
+   * from the app and the channel being scanned. */
+  esp_log_level_set("network_prov_mgr", ESP_LOG_DEBUG);
+  esp_log_level_set("proto_network_scan", ESP_LOG_DEBUG);
   wifi_provisioning_pending = true;
 
   /* Service name is the SoftAP SSID or BLE device name. */
