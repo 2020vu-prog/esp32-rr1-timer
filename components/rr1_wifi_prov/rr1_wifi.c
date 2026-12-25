@@ -107,6 +107,10 @@ static void on_prov_event(int32_t event_id, void *event_data) {
     ESP_LOGI(TAG, "Provisioning successful");
     wifi_provisioning_pending = false;
     set_error_priority(ERROR_PRI_WIFI_PROVISIONING, false);
+    /* A drop before this event was ignored by both us and the manager. */
+    if (!(xEventGroupGetBits(wifi_event_group) & WIFI_CONNECTED_BIT)) {
+      esp_wifi_connect();
+    }
     break;
   case NETWORK_PROV_END:
     /* Release the manager once provisioning is finished. */
@@ -146,6 +150,7 @@ static void on_wifi_event(int32_t event_id, void *event_data) {
         "Disconnected from AP. reason=%u rssi=%d bssid=" MACSTR " ssid=%.*s",
         e->reason, e->rssi, MAC2STR(e->bssid), e->ssid_len, (char *)e->ssid);
     wifi_ip[0] = 0;
+    xEventGroupClearBits(wifi_event_group, WIFI_CONNECTED_BIT);
     timerMqttWifiDisconnected("wifi disconnected");
     if (wifi_provisioning_reset_pending) {
       ESP_LOGW(TAG, "Skipping Wi-Fi reconnect during provisioning reset");

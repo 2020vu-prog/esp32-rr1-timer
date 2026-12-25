@@ -32,6 +32,19 @@ class WifiProvisioningReconnectTests(unittest.TestCase):
         self.assertNotEqual(guard_pos, -1)
         self.assertLess(guard_pos, connect_pos)
 
+    def test_disconnect_handler_clears_connected_bit(self):
+        source = read_source("components/rr1_wifi_prov/rr1_wifi.c")
+        disconnect_case = source.split("case WIFI_EVENT_STA_DISCONNECTED:", 1)[1]
+        disconnect_case = disconnect_case.split("default:", 1)[0]
+
+        clear_pos = disconnect_case.find(
+            "xEventGroupClearBits(wifi_event_group, WIFI_CONNECTED_BIT);"
+        )
+        first_exit_pos = disconnect_case.find("break;")
+
+        self.assertNotEqual(clear_pos, -1)
+        self.assertLess(clear_pos, first_exit_pos)
+
     def test_button_reset_marks_reconnect_as_intentional_teardown(self):
         source = read_source("components/rr1_wifi_prov/rr1_wifi.c")
         callback = source.split("reset_button_cb", 1)[1]
