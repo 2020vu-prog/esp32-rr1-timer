@@ -9,6 +9,7 @@ idf_component_register(SRCS "quad_uint32.c" "timer_hist.c" "timer_marshal.c" "gp
     	esp_driver_mcpwm
     	rr1_messages
 	rr1_wifi_prov
+	rr1_nvs
 	rr1_blink
 	rr1_pin_defs
 

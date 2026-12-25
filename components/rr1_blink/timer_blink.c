@@ -152,6 +152,8 @@ void set_error_priority(enum error_pri_t pri, bool isActive) {
   if (pri <= ERROR_PRI_NONE || pri >= ERROR_PRI_MAX)
     return; // Handle invalid priority
 
+  const enum error_pri_t previous_pri = get_lowest_active_error_priority();
+
   if (error_recap[pri] != isActive) {
     error_transition_count[pri]++;
     ESP_LOGI(TAG, "Error priority %d transition count %d", pri,
@@ -159,6 +161,11 @@ void set_error_priority(enum error_pri_t pri, bool isActive) {
   }
   error_recap[pri] = isActive;
   enum error_pri_t lowest_active_pri = get_lowest_active_error_priority();
+
+  // Re-applying restarts the pattern, which would cut off the blink count on
+  // repeated status reports, so only do it when the shown error changes.
+  if (lowest_active_pri == previous_pri)
+    return;
 
   // Apply the corresponding blink pattern based on the highest active error
   // priority
@@ -345,6 +352,8 @@ void init_blink() {
   error_recap[ERROR_PRI_WIFI_PROVISIONING] = true;
   error_recap[ERROR_PRI_WIFI_CONNECTION] = true;
   error_recap[ERROR_PRI_MQTT] = true;
+  // Start both outputs on the pattern matching the state above.
+  apply_blink_pattern(BLINK_PATTERN_WIFI_PROVISIONING_ERROR);
 }
 
 void registerApplyCallback(enum blink_output_t output, applyCallbackFunc f) {

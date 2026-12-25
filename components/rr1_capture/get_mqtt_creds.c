@@ -7,7 +7,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "get_mqtt_creds.h"
-#include "rr1_wifi.h"
+#include "rr1_nvs.h"
 #include "timer_blink.h"
 #include "timer_mqtt.h"
 #include <cJSON.h>
