@@ -13,3 +13,6 @@ CONFIG_MBEDTLS_CUSTOM_CERTIFICATE_BUNDLE=n
 
 # Debug memory attribution during health reporting
 # CONFIG_HEAP_TASK_TRACKING is not set
+
+# TLS buffers in PSRAM; internal RAM is too tight for MQTT and OTA together.
+CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y
