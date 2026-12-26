@@ -187,8 +187,12 @@ ota_done:
 
   return rc;
 }
+#define OTA_MAX_ATTEMPTS 5
+/* Long enough for other TLS handshakes (MQTT) to finish and free memory. */
+#define OTA_RETRY_DELAY_MS 15000
+
 void rr1_ota_task(void *pvParameter) {
-  for (int i = 0; i < 5; i++) {
+  for (int i = 0; i < OTA_MAX_ATTEMPTS; i++) {
     while (get_error_priority(ERROR_PRI_WIFI_CONNECTION)) {
       ESP_LOGW(TAG,
                "rr1_ota_task: waiting for Wi-Fi connection before "
@@ -213,7 +217,10 @@ void rr1_ota_task(void *pvParameter) {
       continue;
     }
 
-    ESP_LOGW(TAG, "rr1_ota_task: attempt %d failed, retrying...", i + 1);
+    ESP_LOGW(TAG, "rr1_ota_task: attempt %d failed", i + 1);
+    if (i + 1 < OTA_MAX_ATTEMPTS) {
+      vTaskDelay(OTA_RETRY_DELAY_MS / portTICK_PERIOD_MS);
+    }
   }
   ESP_LOGW(TAG, "rr1_ota_task: attempt DONE");
   vTaskDelete(NULL);
